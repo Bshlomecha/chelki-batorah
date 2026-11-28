@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "org.bshlomecha.chelki-batorah",
+  "name": "חלקי בתורה",
+  "version": "0.4.0",
+  "description": "חידושים וביאורים, הערות וסיכומים — פירוש אישי רציף לצד ספר היסוד, כצורת הדף; ייבוא מקובץ עם עיגון, וגיבוי לוורד.",
+  "author": "Bshlomecha",
+  "entrypoint": "index.html",
+  "icon": "icon/icon.png",
+  "minAppVersion": "0.9.97",
+  "sdkVersion": "1.x",
+  "stability": "experimental",
+  "permissions": [
+    "reader.open",
+    "library.books.read",
+    "library.content.read",
+    "plugin.storage.read",
+    "plugin.storage.write",
+    "fs.user_files.read",
+    "fs.user_files.write",
+    "ui.feedback",
+    "search.fulltext.read",
+    "library.refresh",
+    "app.startup_contributions",
+    "reader.toolbar"
+  ],
+  "network": {
+    "enabled": false,
+    "allowlist": []
+  },
+  "contributes": {
+    "toolTab": {
+      "title": "חלקי בתורה",
+      "order": 494,
+      "allowOrderBeforeBuiltIns": false,
+      "defaultPinned": true,
+      "iconName": "book_edit_24_regular"
+    },
+    "startup": {
+      "toolbarItems": [
+        {
+          "id": "chelki-patuach",
+          "type": "button",
+          "title": "חלקי בתורה — הפירוש שלי למקום זה",
+          "icon": "book_edit_24_regular",
+          "contexts": ["reader-text", "reader-pdf"],
+          "openPlugin": true,
+          "param": "chelki-patuach"
+        }
+      ]
+    },
+    "publishedDataTypes": []
+  }
+}

@@ -1,0 +1,522 @@
+/* «חלקי בתורה» — מראה תואם לאוצריא (sdk/DESIGN_GUIDE.md) ולתוספי האחים
+   «המקרא כמסורה» ו«המשנה המסורה»: אותם משתני ערכה, אותו פס, דרוגולין בכותרות.
+   כל צבע בא מערכת הנושא דרך משתני CSS; הערכים כאן — ברירות מחדל עד שמגיעה הערכה. */
+
+:root {
+  --color-primary: #6750A4;
+  --color-on-primary: #FFFFFF;
+  --color-secondary: #625B71;
+  --color-secondary-container: #E8DEF8;
+  --color-on-secondary-container: #1D192B;
+  --color-surface: #FFFBFE;
+  --color-on-surface: #1C1B1F;
+  --color-on-surface-variant: #49454F;
+  --color-surface-container-low: #F7F2FA;
+  --color-surface-container: #F3EDF7;
+  --color-surface-container-high: #ECE6F0;
+  --color-surface-container-highest: #E6E0E9;
+  --color-error: #B3261E;
+  --color-outline: #79747E;
+  --color-outline-variant: #CAC4D0;
+  --color-inverse-surface: #313033;
+  --color-on-inverse-surface: #F4EFF4;
+  --color-shadow: #000000;
+  --color-scrim: #000000;
+  --color-primary-subtle: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  --color-secondary-subtle: color-mix(in srgb, var(--color-secondary) 12%, transparent);
+  --shadow-soft: color-mix(in srgb, var(--color-shadow) 15%, transparent);
+
+  --font-ui: 'Rubik', system-ui, sans-serif;
+  --font-main: 'FrankRuhlCLM', 'David', serif;       /* ספר היסוד */
+  --font-comm: 'FrankRuhlCLM', 'David', serif;       /* הפירוש */
+  --font-gutter: 'Drugulin CLM', var(--font-ui);     /* כותרות — דרוגולין הארוז */
+  --color-shelf: var(--color-outline);
+  --color-brand-gold-1: #8A5A1C;
+  --color-brand-gold-2: #B8862F;
+  --color-brand-gold-3: #7A4F19;
+  /* הקו החוצץ בין הספר לפירוש: בהיר, דק ומעודן */
+  --color-divider: color-mix(in srgb, var(--color-brand-gold-2) 28%, var(--color-outline-variant));
+
+  --base-size: 22px;
+  --comm-size: 17px;
+  --line-height: 1.55;
+  --comm-ratio: 50;            /* אחוז רוחב הפירוש (במדור אחד) */
+  --dh-weight: 700;
+  --dh-font: inherit;
+  --dh-scale: 1;
+  --br-round: 0.85;            /* הקטנת סוגריים עגולים */
+  --br-square: 0.9;            /* הקטנת סוגריים מרובעים */
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  /* סדרת הכלים — אחת לכל התוספים (דגם הכותרת והכפתורים.md) */
+  --ctl-h: 2rem;
+  --ctl-fs: 0.82rem;
+  --ctl-fw: 500;
+  --ctl-border: color-mix(in srgb, var(--color-outline-variant) 70%, transparent);
+  --ctl-hover: color-mix(in srgb, var(--color-on-surface) 6%, transparent);
+  --ctl-icon: 1.1rem;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #app { height: 100%; margin: 0; }
+body {
+  font-family: var(--font-ui); font-size: 1rem; line-height: 1.5;
+  background: var(--color-surface); color: var(--color-on-surface);
+  direction: rtl; overflow: hidden;
+}
+button, select, input, textarea { font-family: var(--font-ui); font-size: 0.9rem; color: inherit; }
+[hidden] { display: none !important; }
+* { scrollbar-width: thin; scrollbar-color: var(--color-outline-variant) transparent; }
+*::-webkit-scrollbar { width: 6px; height: 6px; }
+*::-webkit-scrollbar-thumb { background: var(--color-outline-variant); border-radius: var(--radius-pill); }
+.icon { width: 1.25rem; height: 1.25rem; display: block; }
+
+.app-shell { display: flex; flex-direction: column; height: 100%; }
+
+/* ── הפס העליון ── */
+.topbar {
+  display: flex; align-items: center; gap: 12px;
+  height: 60px; padding: 0 16px; flex-shrink: 0; min-width: 0;
+  background: var(--color-surface-container-high);
+}
+.topbar-brand { display: flex; align-items: center; gap: 12px; flex: 0 1 auto; min-width: 0; }
+.brand-mark { height: 46px; width: auto; flex: 0 0 auto; display: block; }
+.brand-name {
+  margin: 0; font-family: var(--font-gutter); font-weight: 700; font-size: 2.3rem; line-height: 1.05;
+  white-space: nowrap; position: relative; top: 0.06em;
+  background: linear-gradient(100deg, var(--color-brand-gold-1) 0%, var(--color-brand-gold-2) 45%, var(--color-brand-gold-3) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+/* לשמאל השם — שתי שורות בגופן מקביל, זהב־חום כהה מעט */
+.brand-tagline {
+  display: flex; flex-direction: column; justify-content: center; gap: 1px;
+  font-family: var(--font-gutter); font-weight: 400; font-size: 0.98rem; line-height: 1.18;
+  color: var(--color-brand-gold-3); opacity: 0.92; white-space: nowrap;
+  padding-inline-start: 12px; border-inline-start: 1px solid var(--color-divider);
+}
+.brand-tagline .brand-comma { font-family: var(--font-ui); font-weight: 400; }
+.topbar .subtitle {
+  font-family: var(--font-ui); font-weight: 300; font-size: 0.9rem;
+  color: var(--color-brand-gold-1); opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  min-width: 0; flex: 0 1 auto; margin-inline-start: 6px;
+}
+.topbar-actions { display: flex; align-items: center; gap: 4px; margin-inline-start: auto; flex: 0 0 auto; }
+.topbar-icon, .icon-btn {
+  width: 36px; height: 36px; padding: 0; flex: 0 0 auto;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; color: var(--color-on-surface-variant);
+  border: 0; border-radius: 50%; cursor: pointer;
+}
+.topbar-icon .icon, .icon-btn .icon { width: 20px; height: 20px; }
+.topbar-icon:hover, .icon-btn:hover { background: var(--ctl-hover); color: var(--color-on-surface); }
+.topbar-icon[aria-expanded="true"] { background: var(--color-secondary-container); color: var(--color-on-secondary-container); }
+.topbar-icon:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+@media (max-width: 1250px) { .topbar .subtitle { display: none; } }
+@media (max-width: 980px) { .brand-tagline { display: none; } }
+@media (max-width: 600px) {
+  .topbar { height: 48px; padding: 0 8px; gap: 6px; }
+  .brand-mark { height: 34px; }
+  .brand-name { font-size: 1.5rem; }
+  .topbar-icon { width: 32px; height: 32px; }
+}
+
+/* ── השורה שמתחת לפס ── */
+.subbar {
+  display: flex; align-items: center; gap: 0.4rem; flex-shrink: 0;
+  min-height: 2.9rem; padding: 0.2rem 0.5rem;
+  background: var(--color-surface-container-low);
+  border-bottom: 1px solid var(--color-outline-variant);
+}
+.icon-btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+.subbar .book-name { font-family: var(--font-gutter); font-weight: 700; font-size: 1.35rem; color: var(--color-on-surface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.subbar .count { font-size: 0.8rem; color: var(--color-on-surface-variant); white-space: nowrap; }
+.subbar .spacer { flex: 1; }
+.subbar .save-state { font-size: 0.8rem; color: var(--color-on-surface-variant); white-space: nowrap; }
+.subbar .save-state.dirty { color: var(--color-brand-gold-1); }
+.pill, .btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; height: var(--ctl-h); padding: 0 0.8rem;
+  font: inherit; font-size: var(--ctl-fs); font-weight: var(--ctl-fw); cursor: pointer; white-space: nowrap;
+  background: transparent; color: var(--color-on-surface);
+  border: 1px solid var(--ctl-border); border-radius: var(--radius-pill);
+}
+.pill .icon, .btn .icon { width: var(--ctl-icon); height: var(--ctl-icon); }
+.pill:hover, .btn:hover { background: var(--ctl-hover); }
+.pill[aria-pressed="true"], .pill.primary, .btn.primary { background: var(--color-secondary-container); color: var(--color-on-secondary-container); border-color: transparent; }
+.pill:focus-visible, .btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+.btn:disabled, .pill:disabled { opacity: 0.45; cursor: default; }
+
+.body { flex: 1; display: flex; min-height: 0; position: relative; }
+
+/* ── חלונית הצד: פתוחים · ספרייה · עבודותיי · תוכן ── */
+.side {
+  width: 17rem; flex-shrink: 0; display: flex; flex-direction: column; min-height: 0;
+  background: var(--color-surface-container-low);
+  border-inline-end: 1px solid var(--color-outline-variant);
+}
+.side-tabs { display: flex; gap: 0.1rem; padding: 0.45rem 0.4rem 0; border-bottom: 1px solid var(--color-outline-variant); }
+.side-tabs button {
+  flex: 1; background: transparent; border: 0; cursor: pointer; white-space: nowrap;
+  padding: 0.45rem 0.2rem; font-weight: var(--ctl-fw); font-size: var(--ctl-fs); color: var(--color-on-surface-variant);
+  border-bottom: 2px solid transparent; border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
+.side-tabs button[aria-selected="true"] { color: var(--color-brand-gold-3); border-bottom-color: var(--color-brand-gold-2); }
+.side-tabs button:hover { background: var(--color-secondary-subtle); }
+.side-pane { flex: 1; min-height: 0; overflow-y: auto; padding: 0.6rem 0.5rem 1.5rem; }
+.side-hint { font-size: 0.78rem; color: var(--color-on-surface-variant); margin: 0.2rem 0.3rem 0.6rem; }
+.side-list { list-style: none; margin: 0; padding: 0; }
+.side-item {
+  display: block; width: 100%; text-align: start; background: transparent; border: 0;
+  border-radius: var(--radius-sm); padding: 0.4rem 0.55rem; cursor: pointer; color: var(--color-on-surface);
+}
+.side-item:hover { background: var(--color-secondary-subtle); }
+.side-item:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
+.side-item[aria-current="true"] { background: color-mix(in srgb, var(--color-secondary-container) 55%, transparent); }
+.side-item .t { display: block; font-family: var(--font-gutter); font-weight: 700; font-size: 1.12rem; line-height: 1.2; }
+.side-item .s { display: block; font-size: 0.75rem; color: var(--color-on-surface-variant); }
+.side-search { display: flex; gap: 0.3rem; margin-bottom: 0.5rem; }
+.input, .select {
+  height: var(--ctl-h); padding: 0 0.65rem; min-width: 0;
+  font-size: var(--ctl-fs); font-weight: var(--ctl-fw);
+  border: 1px solid var(--ctl-border); border-radius: var(--radius-sm);
+  background: var(--color-surface); color: var(--color-on-surface); direction: rtl; outline: none;
+}
+.input:focus, .select:focus { border-color: var(--color-brand-gold-2); }
+.side-search .input { flex: 1; border-radius: var(--radius-pill); }
+/* אילן הספרייה */
+.tree-row { display: flex; align-items: center; gap: 0.15rem; }
+.tree-chev {
+  flex: 0 0 auto; width: 1.2rem; height: 1.2rem; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; color: var(--color-on-surface-variant); opacity: 0.6;
+}
+.tree-chev:hover { opacity: 1; background: var(--color-secondary-subtle); }
+.tree-chev .icon { width: 0.85rem; height: 0.85rem; transition: transform 250ms ease-in-out; }
+.tree-chev[aria-expanded="true"] .icon { transform: rotate(180deg); }
+.tree-cat { flex: 1; text-align: start; background: transparent; border: 0; cursor: pointer; padding: 0.2rem 0.35rem; border-radius: var(--radius-sm);
+  font-family: var(--font-gutter); font-weight: 700; font-size: 1.12rem; color: var(--color-shelf); }
+.tree-cat:hover { background: var(--color-secondary-subtle); }
+.tree-children { padding-inline-start: 0.8rem; }
+.tree-book { display: block; width: 100%; text-align: start; background: transparent; border: 0; cursor: pointer; padding: 0.15rem 0.4rem 0.15rem 0.2rem; border-radius: var(--radius-sm);
+  font-family: var(--font-gutter); font-weight: 700; font-size: 1.02rem; color: var(--color-on-surface); margin-inline-start: 1.35rem; }
+.tree-book:hover { background: var(--color-secondary-subtle); }
+.tree-book .has-work { color: var(--color-brand-gold-1); font-family: var(--font-ui); font-size: 0.7rem; margin-inline-start: 0.35rem; }
+/* תוכן הספר */
+.toc-item { display: block; width: 100%; text-align: start; background: transparent; border: 0; cursor: pointer; border-radius: var(--radius-sm);
+  padding: 0.12rem 0.45rem; color: var(--color-on-surface); font-size: 0.88rem; }
+.toc-item:hover { background: var(--color-secondary-subtle); }
+.toc-item[data-level="1"], .toc-item[data-level="2"] { font-family: var(--font-gutter); font-weight: 700; font-size: 1.12rem; color: var(--color-shelf); padding-top: 0.3rem; }
+.toc-item[data-level="3"] { font-family: var(--font-gutter); font-weight: 700; font-size: 1.02rem; }
+.toc-item[aria-current="true"] { background: color-mix(in srgb, var(--color-secondary-container) 55%, transparent); }
+.toc-item .dot { color: var(--color-brand-gold-2); margin-inline-start: 0.3rem; font-size: 0.7rem; }
+@media (max-width: 860px) {
+  .side { position: absolute; z-index: 50; top: 0; bottom: 0; right: 0; box-shadow: 0 8px 24px var(--shadow-soft); }
+}
+
+/* ── הדף: ספר היסוד והפירוש זה לצד זה, כצורת הדף ── */
+.app-content { flex: 1; min-width: 0; overflow-y: auto; padding: 0 1.25rem 5rem; outline: none; position: relative; }
+.page { max-width: 78rem; margin: 0 auto; }
+.empty-state { max-width: 36rem; margin: 4rem auto; text-align: center; color: var(--color-on-surface-variant); }
+.empty-state h2 { font-family: var(--font-gutter); font-weight: 700; font-size: 1.8rem; color: var(--color-brand-gold-1); margin: 0 0 0.6rem; }
+.empty-state p { margin: 0.4rem 0; line-height: 1.7; }
+.status { text-align: center; color: var(--color-on-surface-variant); padding: 3rem 1rem; }
+.status.error { color: var(--color-error); }
+.progress { height: 3px; background: var(--color-outline-variant); border-radius: var(--radius-pill); overflow: hidden; max-width: 18rem; margin: 0.8rem auto 0; }
+.progress > i { display: block; height: 100%; width: 0; background: var(--color-brand-gold-2); transition: width 200ms; }
+
+/* שורת הכותרות — דביקה בראש הדף */
+.colheads {
+  position: sticky; top: 0; z-index: 5;
+  display: grid; gap: 0; align-items: end;
+  background: color-mix(in srgb, var(--color-surface) 94%, transparent);
+  backdrop-filter: blur(3px);
+  padding: 0.6rem 0 0.25rem; border-bottom: 1px solid var(--color-divider); margin-bottom: 0.4rem;
+}
+.colhead {
+  font-family: var(--font-gutter); font-weight: 700; font-size: 1.35rem; line-height: 1.15; text-align: center;
+  color: var(--color-brand-gold-3); padding: 0.15rem 0.8rem; min-height: 1.6rem; border-radius: var(--radius-sm);
+  cursor: text; outline: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.colhead:empty::before { content: attr(data-placeholder); color: var(--color-on-surface-variant); opacity: 0.45; font-weight: 400; }
+.colhead:hover { background: var(--color-secondary-subtle); }
+.colhead:focus { background: var(--color-secondary-subtle); box-shadow: inset 0 -1px 0 var(--color-brand-gold-2); text-overflow: clip; }
+
+/* פריסות: «one» — הספר מימין והפירוש משמאל; «both» — מדור מימין ומדור משמאל;
+   «below» — מדור לצד, והשני מתחת לפסקה */
+.layout-one .colheads, .layout-one .row, .layout-below .colheads, .layout-below .row {
+  grid-template-columns: calc((100 - var(--comm-ratio)) * 1%) calc(var(--comm-ratio) * 1%);
+}
+.layout-both .colheads, .layout-both .row {
+  grid-template-columns: calc(var(--comm-ratio) * 0.5%) calc((100 - var(--comm-ratio)) * 1%) calc(var(--comm-ratio) * 0.5%);
+}
+.block { display: block; }
+.block.pending { contain: strict; }
+.row { display: grid; align-items: start; }
+.row + .row { margin-top: 0; }
+.row.h-row { display: block; }
+.cell { padding: 0.3rem 0.9rem; min-width: 0; }
+.cell.base {
+  font-family: var(--font-main); font-size: var(--base-size); line-height: var(--line-height);
+  text-align: justify; color: var(--color-on-surface); border-radius: var(--radius-sm);
+}
+.cell.base:hover { background: color-mix(in srgb, var(--color-secondary) 5%, transparent); }
+.row.current > .cell.base { background: color-mix(in srgb, var(--color-brand-gold-2) 9%, transparent); }
+/* הקו החוצץ: דק ובהיר, בצד הפונה לספר */
+.layout-one .cell.ca, .layout-below .cell.ca { border-inline-start: 1px solid var(--color-divider); }
+.layout-both .cell.ca { border-inline-end: 1px solid var(--color-divider); grid-column: 1; grid-row: 1; }
+.layout-both .cell.base { grid-column: 2; grid-row: 1; }
+.layout-both .cell.cb { border-inline-start: 1px solid var(--color-divider); grid-column: 3; grid-row: 1; }
+.layout-below .cell.cb { grid-column: 1 / -1; border-top: 1px dashed var(--color-divider); margin: 0.1rem 0.9rem 0.4rem; padding-inline: 0.3rem; }
+.layout-below .cell.cb.is-empty:not(.editing) { display: none; }
+.layout-below .row:hover .cell.cb.is-empty, .layout-below.show-empty-b .cell.cb.is-empty { display: block; }
+.layout-one .cell.cb { display: none; }
+.cell.base .br-r { font-size: calc(var(--br-round) * 1em); }
+.cell.base .br-s { font-size: calc(var(--br-square) * 1em); }
+.cell.base small { font-size: 0.85em; }
+
+.h-row .h-text {
+  font-family: var(--font-gutter); font-weight: 700; color: var(--color-on-surface);
+  margin: 1.1rem 0.9rem 0.35rem; padding-bottom: 0.1rem; border-bottom: 1px solid var(--color-outline-variant);
+}
+.h-row[data-level="1"] .h-text { font-size: 2rem; text-align: center; border: 0; color: var(--color-brand-gold-3); }
+.h-row[data-level="2"] .h-text { font-size: 1.65rem; color: var(--color-shelf); }
+.h-row[data-level="3"] .h-text { font-size: 1.4rem; color: var(--color-shelf); }
+.h-row[data-level="4"] .h-text, .h-row[data-level="5"] .h-text, .h-row[data-level="6"] .h-text { font-size: 1.2rem; }
+
+/* הפירוש */
+.cell.comm {
+  font-family: var(--font-comm); font-size: var(--comm-size); line-height: var(--line-height);
+  color: var(--color-on-surface); position: relative; min-height: 1.6em; cursor: text;
+}
+.cell.comm p { margin: 0 0 0.35em; text-align: justify; }
+.cell.comm p:last-child { margin-bottom: 0; }
+.cell.comm .dh { font-weight: var(--dh-weight); font-family: var(--dh-font); font-size: calc(var(--dh-scale) * 1em); }
+.cell.comm .br-r { font-size: calc(var(--br-round) * 1em); }
+.cell.comm .br-s { font-size: calc(var(--br-square) * 1em); }
+.cell.comm.is-empty::after {
+  content: '+'; position: absolute; inset-inline-start: 0.6rem; top: 0.25rem;
+  font-family: var(--font-ui); font-size: 0.9rem; color: var(--color-on-surface-variant); opacity: 0;
+  transition: opacity 120ms;
+}
+.row:hover .cell.comm.is-empty::after { opacity: 0.45; }
+.cell.comm:not(.editing):hover { background: color-mix(in srgb, var(--color-brand-gold-2) 5%, transparent); border-radius: var(--radius-sm); }
+.only-commented .row.no-comm { display: none; }
+.only-commented .h-row.no-comm-range { display: none; }
+/* תוכן מיובא: מתחת לפירוש הידני, מסומן בעדינות */
+.imp { margin-top: 0.35rem; padding-inline-start: 0.5rem; border-inline-start: 2px solid color-mix(in srgb, var(--color-brand-gold-2) 35%, transparent); }
+.imp-label { display: flex; align-items: center; gap: 0.4rem; font-family: var(--font-ui); font-size: 0.68rem; color: var(--color-on-surface-variant); opacity: 0.75; margin-bottom: 0.1rem; }
+.imp-label button { font-size: 0.68rem; padding: 0 0.4rem; border: 1px solid var(--color-outline-variant); border-radius: var(--radius-pill); background: transparent; cursor: pointer; color: inherit; }
+
+/* העורך */
+/* שטח הכתיבה — תיבה מעודנת מאוד: קו שערה בזהב בהיר, בלי צל כבד */
+.cell.comm.editing {
+  background: color-mix(in srgb, var(--color-brand-gold-2) 3%, var(--color-surface));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-brand-gold-2) 38%, transparent), 0 1px 6px color-mix(in srgb, var(--color-shadow) 5%, transparent);
+  border-radius: var(--radius-sm); z-index: 3;
+}
+.editor { outline: none; min-height: 4.5em; padding: 0.25rem 0.1rem 0.15rem; caret-color: var(--color-brand-gold-1); }
+.editor p { margin: 0 0 0.35em; }
+.editor .dh { font-weight: var(--dh-weight); font-family: var(--dh-font); font-size: calc(var(--dh-scale) * 1em); background: color-mix(in srgb, var(--color-brand-gold-2) 10%, transparent); }
+.edbar {
+  position: sticky; top: 3.2rem; z-index: 4;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 1px;
+  margin: -0.3rem -0.9rem 0.3rem; padding: 0.2rem 0.35rem;
+  background: color-mix(in srgb, var(--color-surface) 92%, var(--color-brand-gold-2));
+  border-bottom: 1px solid color-mix(in srgb, var(--color-brand-gold-2) 22%, transparent);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0; font-family: var(--font-ui);
+}
+.edbar button {
+  min-width: 1.7rem; height: 1.7rem; padding: 0 0.3rem; border: 0; border-radius: var(--radius-sm);
+  background: transparent; color: var(--color-on-surface-variant); cursor: pointer; font-size: 0.8rem; font-weight: var(--ctl-fw);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.edbar button .icon { width: 0.95rem; height: 0.95rem; }
+.edbar button:hover { background: var(--ctl-hover); color: var(--color-on-surface); }
+.edbar button[aria-pressed="true"] { background: var(--color-secondary-container); }
+.edbar .sep { width: 1px; height: 1.05rem; background: var(--ctl-border); margin: 0 0.2rem; }
+.edbar select { height: 1.7rem; padding: 0 0.25rem; border: 1px solid var(--ctl-border); border-radius: var(--radius-sm); background: transparent; font-size: 0.78rem; max-width: 8rem; color: var(--color-on-surface-variant); }
+.edbar-end { margin-inline-start: auto; display: inline-flex; gap: 0.25rem; }
+.edbar .done, .edbar .save-btn { height: 1.6rem; padding: 0 0.65rem; border-radius: var(--radius-pill); border: 1px solid var(--ctl-border); }
+.edbar .save-btn { font-weight: 600; color: var(--color-brand-gold-3); border-color: color-mix(in srgb, var(--color-brand-gold-2) 45%, transparent); }
+.save-btn.saved { background: color-mix(in srgb, var(--color-brand-gold-2) 18%, transparent) !important; }
+#btn-save { color: var(--color-brand-gold-3); }
+.edbar .dh-btn { font-family: var(--font-gutter); font-weight: 700; font-size: 0.95rem; }
+
+/* ── חלוניות ── */
+.popover {
+  position: absolute; top: 56px; left: 12px; z-index: 200;
+  width: min(25rem, calc(100vw - 24px)); max-height: calc(100vh - 80px); overflow-y: auto;
+  background: var(--color-surface-container-highest); color: var(--color-on-surface);
+  border: 1px solid var(--color-outline-variant); border-radius: var(--radius-md);
+  box-shadow: 0 4px 20px var(--shadow-soft); padding: 0.75rem 1rem 1rem;
+}
+.popover fieldset { border: 0; margin: 0 0 0.75rem; padding: 0; }
+.popover legend { font-size: 0.8rem; font-weight: 700; color: var(--color-brand-gold-3); margin-bottom: 0.3rem; padding: 0; font-family: var(--font-ui); }
+.popover label { display: flex; align-items: center; gap: 0.45rem; padding: 0.15rem 0; cursor: pointer; font-size: 0.88rem; }
+.popover .row2 { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin: 0.2rem 0; }
+.popover .row2 .select { padding: 0.25rem 0.4rem; font-size: 0.82rem; }
+.popover .row2 > span { font-size: 0.82rem; min-width: 5.5rem; color: var(--color-on-surface-variant); }
+.popover input[type="range"] { flex: 1; accent-color: var(--color-brand-gold-2); }
+.popover .val { font-size: 0.78rem; min-width: 2.6rem; color: var(--color-on-surface-variant); }
+.popover .hint { font-size: 0.74rem; color: var(--color-on-surface-variant); margin: 0.1rem 0 0; }
+
+.overlay-scrim { position: fixed; inset: 0; z-index: 300; background: color-mix(in srgb, var(--color-scrim) 30%, transparent); }
+.overlay-panel {
+  position: fixed; top: 10px; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 301;
+  width: min(52rem, calc(100vw - 20px));
+  background: color-mix(in srgb, var(--color-secondary) 6%, var(--color-surface)); color: var(--color-on-surface);
+  border-radius: var(--radius-lg); box-shadow: 0 8px 24px var(--shadow-soft);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.overlay-head { display: flex; align-items: center; gap: 0.5rem; padding: 0.7rem 1rem; border-bottom: 1px solid var(--color-outline-variant); }
+.overlay-head h2 { margin: 0; flex: 1; font-family: var(--font-gutter); font-weight: 700; font-size: 1.55rem; color: var(--color-brand-gold-3); }
+.overlay-body { padding: 0.9rem 1.1rem 1.2rem; overflow-y: auto; flex: 1; }
+.overlay-body p { margin: 0 0 0.65rem; line-height: 1.6; }
+.overlay-body h3 { font-family: var(--font-gutter); font-weight: 700; font-size: 1.2rem; margin: 1rem 0 0.4rem; color: var(--color-shelf); }
+.overlay-body .small { font-size: 0.8rem; color: var(--color-on-surface-variant); }
+.overlay-foot { display: flex; gap: 0.5rem; align-items: center; justify-content: flex-start; padding: 0.7rem 1rem; border-top: 1px solid var(--color-outline-variant); }
+.btn.primary:hover, .pill.primary:hover { background: color-mix(in srgb, var(--color-secondary-container) 85%, var(--color-on-surface)); }
+.field-row { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; margin: 0.45rem 0; }
+.field-row label { display: flex; align-items: center; gap: 0.4rem; font-size: 0.88rem; }
+.files { list-style: none; margin: 0.3rem 0 0.6rem; padding: 0; }
+.files li { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.6rem; border: 1px solid var(--color-outline-variant); border-radius: var(--radius-sm); margin-bottom: 0.3rem; background: var(--color-surface); }
+.files .fname { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.files .fmeta { font-size: 0.75rem; color: var(--color-on-surface-variant); white-space: nowrap; }
+.preview { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 0.4rem; }
+.preview th { position: sticky; top: -0.9rem; background: var(--color-surface-container-high); text-align: start; padding: 0.35rem 0.5rem; font-weight: 700; }
+.preview td { border-top: 1px solid var(--color-outline-variant); padding: 0.3rem 0.5rem; vertical-align: top; }
+.preview td.txt { font-family: var(--font-comm); font-size: 0.95rem; }
+.preview td.place { color: var(--color-on-surface-variant); white-space: nowrap; }
+.preview tr.m-none td { color: var(--color-error); }
+.preview tr.is-h td.txt { font-weight: 700; }
+.tag { display: inline-block; font-size: 0.7rem; font-weight: 700; padding: 0 0.45rem; border-radius: var(--radius-pill); background: var(--color-secondary-container); color: var(--color-on-secondary-container); }
+.tag.dibur { background: color-mix(in srgb, var(--color-brand-gold-2) 25%, transparent); color: var(--color-brand-gold-3); }
+.tag.none { background: color-mix(in srgb, var(--color-error) 15%, transparent); color: var(--color-error); }
+.stats { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.4rem 0; }
+
+.toast {
+  position: fixed; bottom: 1.2rem; left: 50%; transform: translateX(-50%); z-index: 400;
+  background: var(--color-inverse-surface); color: var(--color-on-inverse-surface);
+  padding: 0.5rem 1rem; border-radius: var(--radius-pill); font-size: 0.9rem; max-width: 90vw;
+}
+.flash { animation: flash 1.6s ease-out; }
+@keyframes flash { from { background: color-mix(in srgb, var(--color-brand-gold-2) 30%, transparent); } to { background: transparent; } }
+
+/* ── 0.2.0: תוכן הספר כחלונית נפתחת · פס «רק עם פירוש» · ספרי PDF ── */
+.toc-btn { padding: 0 0.6rem 0 0.7rem; font-family: var(--font-gutter); font-size: 1rem; }
+.toc-btn .icon { width: 0.85rem; height: 0.85rem; transition: transform 200ms; }
+.toc-btn[aria-expanded="true"] .icon { transform: rotate(180deg); }
+.toc-pop { position: fixed; width: min(24rem, calc(100vw - 24px)); max-height: min(70vh, 36rem); display: flex; flex-direction: column; padding: 0.6rem 0.6rem 0.4rem; overflow: hidden; }
+.toc-head { display: flex; flex-direction: column; gap: 0.4rem; padding: 0 0.3rem 0.5rem; border-bottom: 1px solid var(--color-outline-variant); }
+.toc-head strong { font-family: var(--font-gutter); font-size: 1.3rem; color: var(--color-brand-gold-3); }
+.toc-head .row2 { display: flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; }
+.toc-list { overflow-y: auto; padding: 0.3rem 0 0.4rem; }
+.toc-sub { font-size: 0.75rem; font-weight: 700; color: var(--color-brand-gold-3); margin: 0.5rem 0.4rem 0.2rem; }
+.toc-pages { display: flex; flex-wrap: wrap; gap: 0.25rem; padding: 0 0.4rem; }
+.toc-chip { min-width: 2rem; height: 1.7rem; border: 1px solid var(--color-outline-variant); border-radius: var(--radius-pill); background: var(--color-surface); cursor: pointer; font-size: 0.8rem; }
+.toc-chip:hover { background: var(--color-secondary-subtle); }
+.tree-book .pdf-tag { font-family: var(--font-ui); font-size: 0.62rem; font-weight: 700; margin-inline-start: 0.35rem; padding: 0 0.3rem; border-radius: var(--radius-sm); background: var(--color-secondary-container); color: var(--color-on-secondary-container); vertical-align: 0.15em; }
+.only-banner {
+  display: flex; align-items: center; gap: 0.8rem; justify-content: center; flex-wrap: wrap;
+  margin: 0.4rem 0.9rem 0.6rem; padding: 0.45rem 0.9rem; border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-brand-gold-2) 12%, var(--color-surface)); color: var(--color-brand-gold-3); font-size: 0.9rem;
+}
+/* PDF: הדף והשוליים — הקו החוצץ כבספר טקסט; ההערות בגובה עוגנן */
+.pdf-mode .row.pdf-row { position: relative; align-items: stretch; margin-bottom: 1.1rem; }
+.pdf-mode .pdf-page {
+  position: relative; padding: 0; cursor: crosshair; background: #fff; align-self: start;
+  box-shadow: 0 1px 4px var(--shadow-soft);
+}
+.pdf-mode .pdf-page canvas { display: block; width: 100%; }
+.pdf-pnum { position: absolute; bottom: 4px; inset-inline-start: 6px; font-size: 0.7rem; color: var(--color-on-surface-variant); background: color-mix(in srgb, var(--color-surface) 80%, transparent); padding: 0 0.35rem; border-radius: var(--radius-pill); }
+.pdf-mode .pdf-margin { position: relative; min-height: 4rem; cursor: copy; padding: 0; }
+.pdf-mode .layout-one .pdf-margin.cb, .pdf-mode.layout-one .pdf-margin.cb { display: none; }
+.pdf-mode.layout-one .pdf-margin.ca { border-inline-start: 1px solid var(--color-divider); }
+.pdf-mode.layout-both .pdf-margin.ca { border-inline-end: 1px solid var(--color-divider); }
+.pdf-mode.layout-both .pdf-margin.cb { border-inline-start: 1px solid var(--color-divider); }
+.pnote {
+  position: absolute; inset-inline: 0.7rem 0.5rem; cursor: text;
+  padding: 0.15rem 0.4rem; border-radius: var(--radius-sm); background: var(--color-surface);
+}
+.pnote:hover { background: color-mix(in srgb, var(--color-brand-gold-2) 7%, var(--color-surface)); }
+.pnote p { margin: 0 0 0.3em; text-align: justify; }
+.pnote.editing { z-index: 6; inset-inline: 0.3rem 0.3rem; }
+.ptick { position: absolute; width: 0.55rem; height: 0; border-top: 2px solid var(--color-brand-gold-2); opacity: 0.85; }
+.layout-one .ptick, .layout-both .pdf-margin.cb .ptick { inset-inline-start: -1px; }
+.layout-both .pdf-margin.ca .ptick { inset-inline-end: -1px; }
+.pdf-guide { position: absolute; inset-inline: 0; height: 0; border-top: 1px dashed color-mix(in srgb, var(--color-brand-gold-2) 70%, transparent); pointer-events: none; z-index: 2; }
+/* בחירת קובץ PDF: הנתיב המשוער בספרייה */
+.pick-path { text-align: start; margin: 1rem auto; padding: 0.7rem 0.9rem; border: 1px solid var(--color-divider); border-radius: var(--radius-md); background: var(--color-surface-container-low); }
+.pick-label { font-size: 0.8rem; font-weight: 700; color: var(--color-brand-gold-3); margin-bottom: 0.3rem; }
+.pick-row { display: flex; align-items: center; gap: 0.5rem; }
+.pick-code { flex: 1; min-width: 0; font-family: var(--font-ui); font-size: 0.85rem; padding: 0.35rem 0.5rem; border-radius: var(--radius-sm); background: var(--color-surface); border: 1px solid var(--color-outline-variant); user-select: all; word-break: break-all; text-align: left; unicode-bidi: isolate; color: var(--color-on-surface); }
+.pick-path .small { font-size: 0.8rem; margin: 0.5rem 0 0.2rem; }
+.pick-root { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-top: 0.4rem; font-size: 0.8rem; }
+.pick-root .input { flex: 1; min-width: 12rem; }
+.link-btn { background: none; border: 0; padding: 0; cursor: pointer; color: var(--color-primary); font-size: 0.78rem; text-decoration: underline; }
+.pick-line + .pick-line { margin-top: 0.6rem; padding-top: 0.6rem; border-top: 1px dashed var(--color-divider); }
+
+/* אוסף הכתיבות וחיפוש בכל הכתיבות */
+.collect-books { max-height: 16rem; overflow-y: auto; border: 1px solid var(--color-outline-variant); border-radius: var(--radius-sm); padding: 0.3rem; background: var(--color-surface); }
+.collect-book { display: flex; align-items: center; gap: 0.5rem; padding: 0.25rem 0.4rem; border-radius: var(--radius-sm); cursor: pointer; }
+.collect-book:hover { background: var(--color-secondary-subtle); }
+.collect-book .cb-title { flex: 1; font-family: var(--font-gutter); font-weight: 700; font-size: 1.05rem; }
+.collect-book .cb-meta { font-size: 0.75rem; color: var(--color-on-surface-variant); }
+.search-opts label { font-size: 0.82rem; }
+.search-results { display: flex; flex-direction: column; gap: 0.3rem; margin: 0.4rem 0 0.8rem; }
+.sr-item { display: block; width: 100%; text-align: start; cursor: pointer; padding: 0.45rem 0.6rem; border: 1px solid var(--color-outline-variant); border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-on-surface); }
+.sr-item:hover { background: color-mix(in srgb, var(--color-brand-gold-2) 8%, var(--color-surface)); }
+.sr-place { display: block; font-family: var(--font-gutter); font-weight: 700; font-size: 0.98rem; color: var(--color-brand-gold-3); }
+.sr-text { font-family: var(--font-comm); font-size: 0.95rem; line-height: 1.55; }
+.sr-text mark { background: color-mix(in srgb, var(--color-brand-gold-2) 30%, transparent); color: inherit; border-radius: var(--radius-sm); }
+.search-setup { margin-top: 0.8rem; padding-top: 0.6rem; border-top: 1px dashed var(--color-divider); }
+/* ── 24.11: אחידות התוספים — חיפוש מקומי, לשונית «בספר», «שמור» ── */
+/* בורר מקטעים (הכל · במסמך · בפירוש) — באותה סדרה: גובה אחד, קו דק */
+.seg { display: inline-flex; height: var(--ctl-h); border: 1px solid var(--ctl-border); border-radius: var(--radius-pill); overflow: hidden; flex: 0 0 auto; }
+.seg button { border: 0; background: transparent; cursor: pointer; padding: 0 0.6rem; font-size: var(--ctl-fs); font-weight: var(--ctl-fw); color: var(--color-on-surface-variant); }
+.seg button + button { border-inline-start: 1px solid var(--ctl-border); }
+.seg button:hover { background: var(--ctl-hover); }
+.seg button[aria-checked="true"] { background: var(--color-secondary-container); color: var(--color-on-secondary-container); }
+.icon-btn.sm { width: 28px; height: 28px; }
+.icon-btn.sm .icon { width: 16px; height: 16px; }
+
+/* שורת החיפוש המקומית — צפה בפינת הדף, עדינה */
+.findbar {
+  position: absolute; top: 0.5rem; inset-inline-end: 1.2rem; z-index: 30;
+  display: flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.4rem 0.3rem 0.5rem;
+  background: color-mix(in srgb, var(--color-surface) 96%, var(--color-brand-gold-2));
+  border: 1px solid color-mix(in srgb, var(--color-brand-gold-2) 30%, var(--ctl-border));
+  border-radius: var(--radius-pill); box-shadow: 0 2px 10px color-mix(in srgb, var(--color-shadow) 8%, transparent);
+  max-width: calc(100% - 2rem);
+}
+.findbar .find-ico { color: var(--color-brand-gold-1); opacity: 0.8; display: inline-flex; padding-inline-start: 0.2rem; }
+.findbar .find-ico .icon { width: 16px; height: 16px; }
+.findbar .input { width: 13rem; border-radius: var(--radius-pill); }
+.find-count { font-size: 0.75rem; color: var(--color-on-surface-variant); min-width: 4.5rem; text-align: center; white-space: nowrap; }
+@media (max-width: 760px) { .findbar .seg { display: none; } .findbar .input { width: 9rem; } }
+::highlight(chelki-find) { background-color: color-mix(in srgb, var(--color-brand-gold-2) 26%, transparent); }
+::highlight(chelki-find-cur) { background-color: color-mix(in srgb, var(--color-brand-gold-2) 62%, transparent); color: var(--color-on-surface); }
+
+/* חלונית הניווט — לשונית «בספר»: שתי עמודות */
+.side.wide { width: 31rem; }
+.side.wide .side-pane { padding: 0; overflow: hidden; display: flex; }
+.book-nav { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; }
+.bn-col { display: flex; flex-direction: column; gap: 0.4rem; min-height: 0; min-width: 0; padding: 0.55rem 0.5rem 0.4rem; }
+.bn-col + .bn-col { border-inline-start: 1px solid var(--color-divider); }
+.bn-title { margin: 0 0.2rem; font-family: var(--font-gutter); font-weight: 700; font-size: 1.05rem; color: var(--color-brand-gold-3); }
+.bn-list { flex: 1; min-height: 0; overflow-y: auto; }
+.bn-pdf { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
+.bn-col .seg { align-self: flex-start; }
+.bn-count { font-size: 0.75rem; color: var(--color-on-surface-variant); margin: 0.1rem 0.3rem 0.3rem; }
+.bn-results { display: flex; flex-direction: column; gap: 0.25rem; }
+.bn-hit { padding: 0.35rem 0.5rem; border-color: var(--ctl-border); }
+.bn-hit .sr-place { font-size: 0.85rem; }
+.bn-hit .sr-text { font-size: 0.88rem; line-height: 1.45; }
+.bn-hit.is-comm { border-inline-start: 2px solid color-mix(in srgb, var(--color-brand-gold-2) 55%, transparent); }
+@media (max-width: 860px) { .side.wide { width: 100%; } }
+/* בורר תאריך עברי — יום · חודש · שנה */
+.heb-date { display: inline-flex; gap: 0.25rem; }
+.heb-date .select { padding: 0 0.35rem; }
